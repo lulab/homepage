@@ -1141,7 +1141,7 @@
 
             <div class="profile-grid">
                 <div>
-                    <img class="profile-photo" src="person/PI.webp" alt="Lu Zhi">
+                    <img class="profile-photo  no-lightbox" src="person/PI.webp" alt="Lu Zhi">
                 </div>
                 <div class="card">
                     <h3 class="profile-name">鲁志</h3>
@@ -1534,9 +1534,9 @@
             <p class="section-subtitle">
                 培养科学家，而不仅仅是发表论文。平衡毕业压力和大的科研目标。共同成长的科研共同体。                
             </p>
-
-            <img src="person/2026.webp" alt="Lu Lab Team" style="max-width: 50%; height: auto; margin-bottom: 10px; border-radius: 8px; ">
-                        
+            <a href="/home/people">
+                <img src="person/2026.webp" alt="Lu Lab Team" style="max-width: 50%; height: auto; margin-bottom: 10px; border-radius: 8px; cursor: pointer; ">
+            </a>          
 
             <div class="card-grid-2">
                 <div class="card">
@@ -1606,42 +1606,42 @@
             <h3 style="margin-top: 48px; margin-bottom: 20px;">Alumni Highlights</h3>
             <div class="portrait-grid">
                 <div class="portrait">
-                    <img src="person/image132.webp" alt="杨禹丞">
+                    <img class="no-lightbox" src="person/image132.webp" alt="杨禹丞">
                     <div class="portrait-name">杨禹丞</div>
                     <div class="portrait-role">复旦大学 副教授</div>
                 </div>
                 <div class="portrait">
-                    <img src="person/image133.webp" alt="胡龙">
+                    <img class="no-lightbox" src="person/image133.webp" alt="胡龙">
                     <div class="portrait-name">胡龙</div>
                     <div class="portrait-role">予果生物 生信总监</div>
                 </div>
                 <div class="portrait">
-                    <img src="person/image134.webp" alt="杨扬">
+                    <img class="no-lightbox" src="person/image134.webp" alt="杨扬">
                     <div class="portrait-name">杨扬</div>
                     <div class="portrait-role">天津医科大学 教授</div>
                 </div>
                 <div class="portrait">
-                    <img src="person/image135.webp" alt="原佳沛">
+                    <img class="no-lightbox" src="person/image135.webp" alt="原佳沛">
                     <div class="portrait-name">原佳沛</div>
                     <div class="portrait-role">医学科学院 助理教授</div>
                 </div>
                 <div class="portrait">
-                    <img src="person/image136.webp" alt="朱昱敏">
+                    <img class="no-lightbox" src="person/image136.webp" alt="朱昱敏">
                     <div class="portrait-name">朱昱敏</div>
                     <div class="portrait-role">南京大学 助理教授</div>
                 </div>
                 <div class="portrait">
-                    <img src="person/image137.webp" alt="徐港">
+                    <img class="no-lightbox" src="person/image137.webp" alt="徐港">
                     <div class="portrait-name">徐港</div>
                     <div class="portrait-role">中国农业大学 副教授</div>
                 </div>
                 <div class="portrait">
-                    <img src="person/image139.webp" alt="马洪丽">
+                    <img class="no-lightbox" src="person/image139.webp" alt="马洪丽">
                     <div class="portrait-name">马洪丽</div>
                     <div class="portrait-role">哈工大 副研究员</div>
                 </div>
                 <div class="portrait">
-                    <img src="person/image138.webp" alt="李洋">
+                    <img class="no-lightbox" src="person/image138.webp" alt="李洋">
                     <div class="portrait-name">李洋</div>
                     <div class="portrait-role">WashU. Assist. Prof.</div>
                 </div>
@@ -1882,15 +1882,31 @@
             }
         });
 
+
         // Lightbox
         document.querySelectorAll('img').forEach(img => {
             if (img.closest('.contact-logos')) return;
+
+            // Linked images: pointer cursor, no lightbox
+            if (img.closest('a[href]')) {
+                img.style.cursor = 'pointer';
+                return;
+            }
+
+            // Non-clickable images: default cursor, no lightbox
+            if (img.classList.contains('no-lightbox')) {
+                img.style.cursor = 'default';
+                return;
+            }
+
+            // Other images: zoom-in cursor and lightbox
             img.style.cursor = 'zoom-in';
             img.addEventListener('click', () => {
                 lightboxImg.src = img.src;
                 lightbox.classList.add('show');
             });
         });
+
 
         lightboxClose.addEventListener('click', () => lightbox.classList.remove('show'));
         lightbox.addEventListener('click', (e) => {
