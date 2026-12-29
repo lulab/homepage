@@ -1,3 +1,3 @@
 ---
-redirect_to: "http://lulab.github.io/mkdocs/people"
+redirect_to: "http://lulab.github.io/mkdocs/home/people"
 ---
