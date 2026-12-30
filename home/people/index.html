@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="People, alumni, academic heritage and memories of Lu Lab at Tsinghua University.">
 <title>People | Lu Lab @ Tsinghua University</title>
 <link rel="icon" href="../logo.png">
@@ -114,13 +114,6 @@ figure { margin:0; min-width:0; }
 }
 .photo-link { display:block; position:relative; overflow:hidden; border-radius:10px; background:var(--bg-base); cursor:zoom-in; }
 .photo-link img { width:100%; height:auto; }
-.photo-link:hover .expand-icon,.photo-link:focus-visible .expand-icon { opacity:1; transform:translateY(0); }
-.expand-icon {
-  position:absolute; top:12px; right:12px; display:grid; place-items:center;
-  background:rgba(10,54,99,.92); color:#fff; font-size:20px;
-  width:34px; height:34px; border-radius:50%; transform:translateY(-3px); opacity:0;
-  transition:opacity .2s,transform .2s;
-}
 .hero-photo figcaption { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 8px 16px; }
 .hero-photo .photo-date { display:flex; align-items:baseline; gap:10px; font-size:.9rem; font-weight:600; color:var(--text-muted); }
 .hero-photo .year { font-size:1.6rem; font-weight:800; letter-spacing:-.5px; color:var(--academic-blue); line-height:1.2; }
@@ -213,7 +206,6 @@ figure { margin:0; min-width:0; }
 .gallery-photo .photo-link:hover { box-shadow:0 9px 24px rgba(10,54,99,.13); border-color:#93c5fd; transform:translateY(-2px); }
 /* All people remain visible, even in extra-wide photographs. */
 .gallery-photo .photo-link img { width:100%; height:100%; object-fit:contain; }
-.gallery-photo .expand-icon { top:9px; right:9px; width:28px; height:28px; font-size:17px; background:rgba(10,54,99,.83); }
 .gallery-photo figcaption { display:flex; align-items:center; justify-content:space-between; padding:9px 2px 1px; gap:7px; }
 .gallery-photo .photo-date { display:flex; align-items:baseline; gap:8px; color:var(--text-muted); font-size:.81rem; }
 .gallery-photo .year { color:var(--academic-blue); font-size:1.12rem; font-weight:750; line-height:1.3; letter-spacing:-.25px; }
@@ -280,8 +272,20 @@ figure { margin:0; min-width:0; }
 }
 .lightbox-frame {
   height:100%; width:100%; min-height:0; min-width:0; display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden; touch-action:none; overscroll-behavior:contain;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
 }
-.lightbox-frame img { display:block; max-width:100%; max-height:100%; width:100%; height:100%; object-fit:contain; user-select:none; -webkit-user-drag:none; }
+.lightbox-frame img {
+  display:block; max-width:100%; max-height:100%; width:100%; height:100%; object-fit:contain;
+  transform-origin:center center; will-change:transform; user-select:none; -webkit-user-drag:none;
+  pointer-events:none;
+}
+.lightbox-frame.is-zoomed { cursor:grab; }
+.lightbox-frame.is-panning { cursor:grabbing; }
+.lightbox .zoom-reset { min-width:44px; font-variant-numeric:tabular-nums; }
+.lightbox .zoom-reset[hidden] { display:none; }
+.viewer-touch-hint { display:none; }
+
 .lightbox .viewer-arrow {
   z-index:1; width:48px; height:48px; padding:0; font-size:2rem; line-height:1;
   border-radius:50%; background:rgba(148,163,184,.12);
@@ -296,7 +300,7 @@ figure { margin:0; min-width:0; }
 .lightbox .thumbnail img { width:100%; height:34px; object-fit:contain; border-radius:3px; }
 .lightbox .thumbnail[aria-current="true"] { background:#143455; border-color:#38bdf8; box-shadow:0 0 0 1px #38bdf8; color:white; }
 .viewer-hint { color:#94a3b8; font-size:.72rem; text-align:center; margin:6px 0 0; }
-body:has(.lightbox[open]) { overflow:hidden; }
+body:has(.lightbox[open]), body.lightbox-open { overflow:hidden; }
 @media(max-width:1100px) {
   .gallery { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .gallery-photo,.gallery-photo:nth-child(-n+2) { grid-column:span 2; }
@@ -317,7 +321,6 @@ body:has(.lightbox[open]) { overflow:hidden; }
   .philosophy-inner { grid-template-columns:1fr; gap:30px; }
   .footer { padding:32px 20px; }
   .footer-grid { grid-template-columns:1fr; gap:24px; }
-  .expand-icon { opacity:1; transform:none; }
 }
 @media(max-width:600px) {
   .gallery { grid-template-columns:1fr; }
@@ -354,6 +357,71 @@ body:has(.lightbox[open]) { overflow:hidden; }
   .hero h1 { font-size:1.7rem; }
   .academic-family,.archive { padding:20px 16px; border-radius:14px; }
   .section-heading h2 { font-size:1.05rem; }
+}
+/* Mobile refinements: compact navigation, wider photos and comfortable touch targets. */
+@media(max-width:768px) {
+  body { padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); }
+  .nav-container { padding:calc(9px + env(safe-area-inset-top)) 12px 8px; gap:5px; }
+  .brand { gap:8px; }
+  .nav-right { max-width:100%; }
+  .site-nav ul { gap:0 6px; justify-content:center; flex-wrap:wrap; }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:36px; padding:0 6px; font-size:.85rem; }
+  .hero { padding:30px 0 49px; }
+  .hero-intro { gap:14px; }
+  .hero-subtitle { max-width:32ch; margin-inline:auto; font-size:1rem; }
+  .primary-link { min-height:44px; padding:9px 17px; }
+  .wrap { padding-inline:12px; }
+  .featured-wrap { margin-top:-24px; }
+  .featured-carousel { padding:6px 6px 2px; border-radius:13px; }
+  .featured-carousel .hero-photo .photo-link { border-radius:8px; }
+  .carousel-arrow { width:40px; height:40px; }
+  .carousel-dots { padding-bottom:2px; }
+  .carousel-dot { width:32px; height:34px; }
+  .academic-family,.archive { margin-top:16px; padding:18px 14px; border-radius:14px; }
+  .family-link { min-height:0; padding:13px 14px; gap:5px; }
+  .family-label { font-size:1rem; }
+  .family-link p { font-size:.85rem; line-height:1.45; }
+  .gallery { gap:18px 12px; }
+  .gallery-photo .photo-link { border-radius:8px; }
+  .lightbox-header {
+    padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));
+    gap:6px; flex-wrap:wrap;
+  }
+  .lightbox-heading { gap:3px 8px; flex:1 1 100px; }
+  .lightbox-controls { gap:5px; }
+  .lightbox-controls button { min-width:44px; min-height:44px; padding:6px 10px; }
+  .lightbox .close-button { width:44px; height:44px; padding:0; }
+  .lightbox .button-label { display:none; }
+  .lightbox .viewer-arrow { width:36px; height:44px; padding:0; z-index:3; }
+  .lightbox-footer { padding:6px max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left)); }
+  .thumbnail-strip { -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; padding:3px 3px 6px; }
+  .lightbox .thumbnail { height:58px; flex-basis:88px; }
+  .viewer-hint { display:none; }
+  .viewer-touch-hint { display:block; text-align:center; color:#cbd5e1; font-size:.7rem; line-height:1.4; margin:3px 0 0; }
+}
+@media(max-width:600px) {
+  .gallery { grid-template-columns:1fr; }
+  .archive .section-heading { margin-bottom:16px; padding-bottom:10px; }
+  .lightbox-stage { padding:0; }
+  .lightbox .viewer-arrow:first-child { left:4px; }
+  .lightbox .viewer-arrow:last-child { right:4px; }
+  .lightbox-frame { width:100%; }
+}
+@media(max-width:360px) {
+  .site-nav ul { gap:0 1px; }
+  .site-nav a { font-size:.78rem; padding-inline:5px; }
+  .hero h1 { font-size:1.65rem; }
+  .wrap { padding-inline:9px; }
+  .lightbox-controls { gap:4px; }
+  .lightbox-controls button { min-width:40px; min-height:44px; padding-inline:8px; }
+  .lightbox .close-button { width:40px; }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .lightbox-header { padding-top:max(4px,env(safe-area-inset-top)); padding-bottom:4px; }
+  .lightbox-footer { padding-top:3px; padding-bottom:max(3px,env(safe-area-inset-bottom)); }
+  .lightbox .thumbnail { height:43px; flex-basis:78px; }
+  .lightbox .thumbnail img { height:25px; }
+  .viewer-hint,.viewer-touch-hint { display:none; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
 </style>
@@ -481,6 +549,7 @@ body:has(.lightbox[open]) { overflow:hidden; }
       <span class="lightbox-count" id="lightbox-count" aria-live="polite"></span>
     </div>
     <div class="lightbox-controls">
+      <button id="zoom-reset" class="zoom-reset" type="button" aria-label="Reset photo zoom" title="Reset photo zoom" hidden>1×</button>
       <button id="play-pause" type="button" autofocus aria-label="Play slideshow" aria-pressed="false"><span class="viewer-icon" id="play-icon" aria-hidden="true">▶</span><span class="button-label" id="play-label">Play</span></button>
       <button id="fullscreen-toggle" type="button" aria-label="Enter fullscreen" hidden><span class="viewer-icon" aria-hidden="true">⤢</span><span class="button-label" id="fullscreen-label">Fullscreen</span></button>
       <button id="close-lightbox" class="close-button" type="button" aria-label="Close photo viewer">×</button>
@@ -488,12 +557,13 @@ body:has(.lightbox[open]) { overflow:hidden; }
   </div>
   <div class="lightbox-stage" id="lightbox-stage">
     <button class="viewer-arrow" id="prev-photo" type="button" aria-label="Previous photo">‹</button>
-    <div class="lightbox-frame"><img id="lightbox-image" alt="" draggable="false"></div>
+    <div class="lightbox-frame" id="lightbox-frame"><img id="lightbox-image" alt="" draggable="false"></div>
     <button class="viewer-arrow" id="next-photo" type="button" aria-label="Next photo">›</button>
   </div>
   <div class="lightbox-footer">
     <div id="thumbnail-strip" class="thumbnail-strip" aria-label="Choose a photo"></div>
-    <p class="viewer-hint">← / → Navigate · Space Play / pause · Esc Close</p>
+    <p class="viewer-hint">← / → Navigate · Scroll to zoom · Space Play / pause · Esc Close</p>
+    <p class="viewer-touch-hint">Pinch to zoom · Drag to move · Swipe to browse</p>
   </div>
   </div>
 </dialog>
@@ -512,6 +582,8 @@ body:has(.lightbox[open]) { overflow:hidden; }
   const ordered = [...PHOTOS]; // Newest first, including the featured image.
   const dialog = document.getElementById('lightbox');
   const lightboxImage = document.getElementById('lightbox-image');
+  const lightboxFrame = document.getElementById('lightbox-frame');
+  const zoomReset = document.getElementById('zoom-reset');
   const playButton = document.getElementById('play-pause');
   const fullscreenButton = document.getElementById('fullscreen-toggle');
   const thumbnails = document.getElementById('thumbnail-strip');
@@ -524,7 +596,59 @@ body:has(.lightbox[open]) { overflow:hidden; }
   let lastFocused = null;
   let playing = false;
   let timer = null;
-  let touchStart = null;
+  const MAX_ZOOM = 6;
+  let scale = 1, panX = 0, panY = 0;
+  let gesture = null, lastTap = null, mousePan = null;
+
+  const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
+
+  // Bounds reflect the contained image, not the empty space around a panorama.
+  function fitSize() {
+    const {width:w,height:h} = lightboxFrame.getBoundingClientRect();
+    const photo = ordered[current];
+    const nw=lightboxImage.naturalWidth || (photo && photo.width) || w;
+    const nh=lightboxImage.naturalHeight || (photo && photo.height) || h;
+    if (!w || !h || !nw || !nh) return {w:0,h:0,frameW:w,frameH:h};
+    const fit=Math.min(w/nw,h/nh);
+    return {w:nw*fit,h:nh*fit,frameW:w,frameH:h};
+  }
+
+  function applyZoom(nextScale=scale,x=panX,y=panY) {
+    scale=clamp(nextScale,1,MAX_ZOOM);
+    if (scale<1.01) scale=1;
+    const size=fitSize();
+    const maxX=Math.max(0,(size.w*scale-size.frameW)/2);
+    const maxY=Math.max(0,(size.h*scale-size.frameH)/2);
+    panX=scale===1 ? 0 : clamp(x,-maxX,maxX);
+    panY=scale===1 ? 0 : clamp(y,-maxY,maxY);
+    lightboxImage.style.transform='translate3d('+panX+'px,'+panY+'px,0) scale('+scale+')';
+    lightboxFrame.classList.toggle('is-zoomed',scale>1);
+    zoomReset.hidden=scale===1;
+    zoomReset.textContent=(Math.round(scale*10)/10)+'×';
+  }
+
+  function resetZoom() {
+    gesture=null;
+    lastTap=null;
+    mousePan=null;
+    lightboxFrame.classList.remove('is-panning');
+    applyZoom(1,0,0);
+  }
+
+  function localPoint(x,y) {
+    const rect=lightboxFrame.getBoundingClientRect();
+    return {x:x-rect.left-rect.width/2,y:y-rect.top-rect.height/2};
+  }
+
+  function zoomAt(nextScale,point) {
+    nextScale=clamp(nextScale,1,MAX_ZOOM);
+    const ratio=nextScale/scale;
+    applyZoom(nextScale,point.x-(point.x-panX)*ratio,point.y-(point.y-panY)*ratio);
+  }
+
+  function stopForGesture() {
+    if (playing) setPlaying(false);
+  }
 
   function preload(index) {
     if (!ordered.length) return;
@@ -546,6 +670,7 @@ body:has(.lightbox[open]) { overflow:hidden; }
 
   function setPlaying(value) {
     playing = Boolean(value);
+    if (playing && scale>1) resetZoom();
     playButton.setAttribute('aria-pressed', String(playing));
     playButton.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
     document.getElementById('play-icon').textContent = playing ? 'Ⅱ' : '▶';
@@ -557,6 +682,7 @@ body:has(.lightbox[open]) { overflow:hidden; }
     if (!ordered.length) return;
     current = ((index % ordered.length) + ordered.length) % ordered.length;
     const photo = ordered[current];
+    resetZoom();
     lightboxImage.src = imageURL(photo);
     lightboxImage.alt = 'Lu Lab group photo, ' + title(photo);
     document.getElementById('lightbox-title').textContent = title(photo);
@@ -579,6 +705,7 @@ body:has(.lightbox[open]) { overflow:hidden; }
     if (!ordered.length || typeof dialog.showModal !== 'function') return;
     lastFocused = trigger;
     if (!dialog.open) dialog.showModal();
+    document.body.classList.add('lightbox-open');
     showImage(index);
     setPlaying(autoplay);
   }
@@ -624,11 +751,7 @@ body:has(.lightbox[open]) { overflow:hidden; }
     img.decoding = 'async';
     if (hero) img.fetchPriority = 'high';
 
-    const expand = document.createElement('span');
-    expand.className = 'expand-icon';
-    expand.textContent = '⤢';
-    expand.setAttribute('aria-hidden','true');
-    link.append(img,expand);
+    link.append(img);
 
     link.addEventListener('click', e => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || typeof dialog.showModal !== 'function') return;
@@ -848,23 +971,139 @@ body:has(.lightbox[open]) { overflow:hidden; }
       setPlaying(!playing);
     }
   });
-  const stage = document.getElementById('lightbox-stage');
-  stage.addEventListener('touchstart', e => {
-    if (e.touches.length === 1) touchStart = { x:e.touches[0].clientX, y:e.touches[0].clientY };
+  // Multi-touch image gestures: pinch around the fingers; pan while zoomed.
+  // Swipe changes photos only when the image is at its original scale.
+  function pair(touches) {
+    const a=touches[0],b=touches[1];
+    return {
+      distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),
+      mid:localPoint((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)
+    };
+  }
+  function beginPinch(touches) {
+    const {distance,mid}=pair(touches);
+    gesture={mode:'pinch',distance,mid,scale,x:panX,y:panY};
+    lastTap=null;
+    stopForGesture();
+  }
+  function beginSingle(touch,afterPinch=false) {
+    gesture={mode:scale>1 || afterPinch ? 'pan' : 'swipe',
+      startX:touch.clientX,startY:touch.clientY,lastX:touch.clientX,lastY:touch.clientY,
+      x:panX,y:panY,moved:false,afterPinch};
+  }
+  lightboxFrame.addEventListener('touchstart',e=>{
+    stopForGesture();
+    if(e.touches.length>=2) {
+      if(e.cancelable) e.preventDefault();
+      beginPinch(e.touches);
+    } else if(e.touches.length===1) {
+      beginSingle(e.touches[0]);
+    }
+  },{passive:false});
+  lightboxFrame.addEventListener('touchmove',e=>{
+    if(!gesture) return;
+    if(e.cancelable) e.preventDefault();
+    if(e.touches.length>=2) {
+      if(gesture.mode!=='pinch') beginPinch(e.touches);
+      const {distance,mid}=pair(e.touches);
+      const next=clamp(gesture.scale*distance/gesture.distance,1,MAX_ZOOM);
+      const ratio=next/gesture.scale;
+      applyZoom(next,mid.x-(gesture.mid.x-gesture.x)*ratio,mid.y-(gesture.mid.y-gesture.y)*ratio);
+      return;
+    }
+    if(e.touches.length!==1) return;
+    const t=e.touches[0];
+    if(gesture.mode==='pinch') beginSingle(t,true);
+    const dx=t.clientX-gesture.startX,dy=t.clientY-gesture.startY;
+    gesture.lastX=t.clientX;
+    gesture.lastY=t.clientY;
+    if(Math.abs(dx)>9||Math.abs(dy)>9) gesture.moved=true;
+    if(gesture.mode==='pan' && scale>1) {
+      lightboxFrame.classList.add('is-panning');
+      applyZoom(scale,gesture.x+dx,gesture.y+dy);
+    }
+  },{passive:false});
+  lightboxFrame.addEventListener('touchend',e=>{
+    if(!gesture) return;
+    // Lifting one of two fingers must never turn a pinch into a photo swipe.
+    if(e.touches.length>=2) {beginPinch(e.touches);return;}
+    if(e.touches.length===1) {beginSingle(e.touches[0],true);return;}
+    const g=gesture;
+    gesture=null;
+    lightboxFrame.classList.remove('is-panning');
+    if(g.mode==='pinch') {lastTap=null;return;}
+    const t=e.changedTouches[0];
+    if(!t) return;
+    const dx=t.clientX-g.startX,dy=t.clientY-g.startY;
+    if(g.mode==='swipe' && scale===1 && Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5) {
+      lastTap=null;
+      showImage(current+(dx<0 ? 1 : -1));
+      return;
+    }
+    // Double-tap to zoom in or reset; do not interpret a pan as a tap.
+    if(!g.afterPinch && !g.moved && Math.hypot(dx,dy)<12) {
+      const now=Date.now();
+      if(lastTap && now-lastTap.time<320 && Math.hypot(t.clientX-lastTap.x,t.clientY-lastTap.y)<35) {
+        if(e.cancelable) e.preventDefault();
+        const point=localPoint(t.clientX,t.clientY);
+        if(scale>1) resetZoom(); else zoomAt(2.5,point);
+        lastTap=null;
+      } else lastTap={time:now,x:t.clientX,y:t.clientY};
+    } else lastTap=null;
+  },{passive:false});
+  lightboxFrame.addEventListener('touchcancel',()=>{
+    gesture=null;lastTap=null;lightboxFrame.classList.remove('is-panning');
   },{passive:true});
-  stage.addEventListener('touchend', e => {
-    if (!touchStart || !e.changedTouches.length) return;
-    const dx = e.changedTouches[0].clientX - touchStart.x;
-    const dy = e.changedTouches[0].clientY - touchStart.y;
-    touchStart = null;
-    if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5) showImage(current + (dx<0 ? 1 : -1));
-  },{passive:true});
-  stage.addEventListener('touchcancel', () => {touchStart=null;},{passive:true});
+  // Older Safari may dispatch its own native gesture events during a pinch.
+  ['gesturestart','gesturechange','gestureend'].forEach(type=>{
+    lightboxFrame.addEventListener(type,e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+  });
+
+  // Desktop equivalents: wheel / double-click zoom, then drag to pan.
+  lightboxFrame.addEventListener('wheel',e=>{
+    if(e.cancelable)e.preventDefault();
+    stopForGesture();
+    const delta=e.deltaMode===1 ? e.deltaY*16 : e.deltaMode===2 ? e.deltaY*300 : e.deltaY;
+    zoomAt(scale*Math.exp(-delta*.002),localPoint(e.clientX,e.clientY));
+  },{passive:false});
+  lightboxFrame.addEventListener('dblclick',e=>{
+    e.preventDefault();stopForGesture();
+    if(scale>1) resetZoom();else zoomAt(2.5,localPoint(e.clientX,e.clientY));
+  });
+  lightboxFrame.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0||scale===1) return;
+    mousePan={id:e.pointerId,x:e.clientX,y:e.clientY,panX,panY};
+    e.preventDefault();
+    lightboxFrame.classList.add('is-panning');
+    try{lightboxFrame.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  lightboxFrame.addEventListener('pointermove',e=>{
+    if(!mousePan||e.pointerId!==mousePan.id) return;
+    applyZoom(scale,mousePan.panX+e.clientX-mousePan.x,mousePan.panY+e.clientY-mousePan.y);
+  });
+  function endMousePan(e) {
+    if(mousePan&&e.pointerId===mousePan.id) {
+      mousePan=null;lightboxFrame.classList.remove('is-panning');
+    }
+  }
+  lightboxFrame.addEventListener('pointerup',endMousePan);
+  lightboxFrame.addEventListener('pointercancel',endMousePan);
+  lightboxFrame.addEventListener('lostpointercapture',endMousePan);
+
+  zoomReset.addEventListener('click',resetZoom);
+  lightboxImage.addEventListener('load',()=>applyZoom());
+  if(typeof ResizeObserver!=='undefined') {
+    new ResizeObserver(()=>{if(dialog.open)applyZoom();}).observe(lightboxFrame);
+  } else {
+    window.addEventListener('resize',()=>{if(dialog.open)applyZoom();});
+  }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) setPlaying(false);
   });
   dialog.addEventListener('close', () => {
     setPlaying(false);
+    resetZoom();
+    document.body.classList.remove('lightbox-open');
     if (fullscreenElement() === fullscreenContent && exitFullscreen) {
       try { Promise.resolve(exitFullscreen.call(document)).catch(() => {}); } catch (_) {}
     }
